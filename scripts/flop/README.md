@@ -1,0 +1,37 @@
+# FLOP en Capimux y OpenCode
+
+Capimux puede resolver FLOP mediante sus nodos OpenAI compatibles. El piloto usa dos prefijos y credenciales independientes. Las herramientas de esta carpeta permiten comprobar la red antes de operar, evaluar una tarea sintética de programación en español y revisar el presupuesto y la evidencia de liquidación después de la sesión.
+
+| Red | Prefijo en Capimux | URL base oficial |
+| --- | --- | --- |
+| Testnet | `flop-testnet` | `https://gateway.testnet.flop.network/v1` |
+| Devnet | `flop-devnet` | `https://gateway.devnet.flop.network/v1` |
+
+Crear un nodo `openai-compatible` de tipo Chat Completions con el prefijo y la URL de su red. Usar la credencial de ese gateway en el nodo. En OpenCode, apuntar el proveedor personalizado `@ai-sdk/openai-compatible` al `/v1` de Capimux según [el ejemplo del proyecto](../../docs/OPENCODE_EXAMPLE.md). En `models`, la clave para un modelo Testnet como `qwen/qwen3-8b` es `flop-testnet/qwen/qwen3-8b`. Confirmar primero el modelo y el alcance de la credencial. La clave que OpenCode usa para Capimux es independiente de la credencial del gateway. Dejar el piloto fuera de combos y rutas de sustitución.
+
+## Comprobaciones reproducibles
+
+Desde la raíz del repositorio, con Python 3.10 o superior, `curl` y el paquete `websockets`:
+
+```bash
+python3 -m pip install 'websockets>=14,<17'
+python3 scripts/flop/flop-network-preflight.py --network testnet --activation-block 448897 \
+  --activation-block-hash 0x9a0bab731b5ad3343c88e12356bdfe7ccb4f11452b72bd0a28c8ae8d043481b0
+python3 scripts/flop/flop-benchmark-uso.py prompt
+python3 scripts/flop/flop-benchmark-uso.py casos
+```
+
+El bloque de activación corresponde al anuncio del 30 de noviembre de 2026. Confirmar que siga vigente en los canales oficiales antes de usar el valor. El comprobador consulta el RPC y el faucet. Su salida indica si esas lecturas pasan las verificaciones de red, finalidad y disponibilidad. La admisión, la credencial, el saldo de la cuenta y el recibo de una sesión se verifican aparte. Si hay un claim incierto, usar `--pending-claim` y consultar su estado antes de generar otra solicitud.
+
+Para el primer piloto puntuable, enviar el texto sintético en una sola sesión con la CLI o el SDK oficial por una ruta que exponga el recibo. Elegir el depósito y el límite de comisiones antes del envío. Verificar que la suma quepa en el saldo gratuito acreditado. En una sesión directa con cierre cooperativo, presupuestar el depósito completo más comisiones. Revisar el resultado antes de ejecutar código y conservar el canal en caso de respuesta incierta. Cuando se confirme la liquidación, usar el mismo caso para evaluar la ruta de Capimux y OpenCode por separado.
+
+## Calidad, latencia y liquidación
+
+Guardar las salidas revisadas como objeto JSON, con los seis nombres de caso del comando `casos` como claves. Evaluarlas con `python3 scripts/flop/flop-benchmark-uso.py evaluar resultados.json`. Registrar modelo, número de casos correctos, latencia del turno medida por el cliente y coste liquidado. La latencia del turno y el tiempo hasta la liquidación son métricas distintas.
+
+Mantener un registro con `plan` y `settlement` según el formato descrito en [flop-auditar-sesion.py](flop-auditar-sesion.py). La auditoría local comprueba red, génesis, pagador, minero, sesión, altura y sumas en plancks. Para contrastar la altura y el hash del bloque liquidado, usar el preflight con `--settlement-block` y `--settlement-block-hash`. Confirmar además el evento de liquidación y el cargo en el explorador o SDK oficial. Una respuesta de modelo por sí sola deja la liquidación pendiente. Devnet usa FLOP de prueba y su actividad no puntúa para el airdrop.
+
+- [Identidad de Testnet y RPC oficial](https://docs.flop.network/docs/network-testnet)
+- [Gateways y faucets oficiales](https://docs.flop.network/docs/official-links)
+- [Sesiones directas y presupuestos](https://docs.flop.network/docs/send-to-specific-miner)
+- [FLOPScan Testnet](https://testnet.flopscan.io/)
