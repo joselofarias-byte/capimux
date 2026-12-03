@@ -23,7 +23,14 @@ python3 scripts/flop/flop-benchmark-uso.py casos
 
 El bloque de activación corresponde al anuncio del 30 de noviembre de 2026. Confirmar que siga vigente en los canales oficiales antes de usar el valor. El comprobador consulta el RPC y el faucet. Su salida indica si esas lecturas pasan las verificaciones de red, finalidad y disponibilidad. La admisión, la credencial, el saldo de la cuenta y el recibo de una sesión se verifican aparte. Si hay un claim incierto, usar `--pending-claim` y consultar su estado antes de generar otra solicitud.
 
-Para el primer piloto puntuable, enviar el texto sintético en una sola sesión con la CLI o el SDK oficial por una ruta que exponga el recibo. Elegir el depósito y el límite de comisiones antes del envío. Verificar que la suma quepa en el saldo gratuito acreditado. En una sesión directa con cierre cooperativo, presupuestar el depósito completo más comisiones. Revisar el resultado antes de ejecutar código y conservar el canal en caso de respuesta incierta. Cuando se confirme la liquidación, usar el mismo caso para evaluar la ruta de Capimux y OpenCode por separado.
+### Primer turno y recibo
+
+Enviar el texto sintético una sola vez con saldo de prueba acreditado en la cuenta dedicada de Testnet. El catálogo OpenAI y el estado contable de una clave de gateway sirven para escoger un modelo y rastrear su cargo. Para el piloto puntuable, comprobar también qué cuenta financió el canal, quién recibió el voucher y qué transacción liquidó la sesión.
+
+- **Sesión directa.** Mientras esté admitida en Testnet, usar la CLI o el SDK oficial con una oferta vigente de un minero independiente. Verificar la oferta y el extremo autorizado antes de abrir el canal. En un cierre cooperativo se debe presupuestar todo el depósito más las comisiones.
+- **FLOP Chat con billetera.** FLOP Labs anunció esta vía para Testnet el 3 de diciembre de 2026. Conectar únicamente la cuenta dedicada del piloto. La app financia una cuenta de inferencia del navegador. Antes de autorizar, comprobar el importe de financiación, el coste máximo del turno, las comisiones y la atribución de vouchers. El límite publicado de 0,5 FLOP por solicitud corresponde a claves de gateway. Para pago con billetera, usar el límite que muestre la aprobación. Si el turno se interrumpe, consultar el recibo original antes de reintentar. Seguir el enlace del recibo al canal en FLOPScan y contrastar el pago final. [Anuncio del 3 de diciembre](https://x.com/flop_labs/status/2128408034397528293) · [Guía de FLOP Chat](https://chat.flop.network/guide)
+
+Revisar el código devuelto antes de ejecutarlo. Una vez confirmada la liquidación, usar el mismo caso para evaluar Capimux y OpenCode por separado.
 
 ## Calidad, latencia y liquidación
 
