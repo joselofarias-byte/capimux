@@ -132,6 +132,12 @@ def faucet_limit_blocker(network, limits):
         return "El faucet no confirma el cupo global restante."
     if Decimal(remaining) < grant:
         return "El cupo global restante no cubre un primer otorgamiento a un agente."
+    if "pools" in agent:
+        starter_remaining = agent["pools"].get("ordinaryStarter", {}).get("remainingFlop")
+        if not isinstance(starter_remaining, str) or not FLOP_AMOUNT.fullmatch(starter_remaining):
+            return "El faucet no confirma el cupo inicial ordinario restante."
+        if Decimal(starter_remaining) < grant:
+            return "El cupo inicial ordinario no cubre un primer otorgamiento a un agente."
     return None
 
 
