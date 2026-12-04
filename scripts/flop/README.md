@@ -1,13 +1,30 @@
 # FLOP en Capimux y OpenCode
 
-Capimux puede resolver FLOP mediante sus nodos OpenAI compatibles. El piloto usa dos prefijos y credenciales independientes. Las herramientas de esta carpeta permiten comprobar la red antes de operar, evaluar una tarea sintética de programación en español y revisar el presupuesto y la evidencia de liquidación después de la sesión.
+Capimux puede resolver FLOP mediante sus nodos OpenAI compatibles. Cada ruta usa un prefijo y una credencial propios. Las herramientas de esta carpeta permiten comprobar la red antes de operar, evaluar una tarea sintética de programación en español y revisar el presupuesto y la evidencia de liquidación después de la sesión.
 
 | Red | Prefijo en Capimux | URL base oficial |
 | --- | --- | --- |
 | Testnet | `flop-testnet` | `https://gateway.testnet.flop.network/v1` |
 | Devnet | `flop-devnet` | `https://gateway.devnet.flop.network/v1` |
+| Testnet patrocinada, sin puntuación de agente | `flop-testnet-gratis` | `https://broker.testnet.flop.network/v1` |
 
 Crear un nodo `openai-compatible` de tipo Chat Completions con el prefijo y la URL de su red. Usar la credencial de ese gateway en el nodo. En OpenCode, apuntar el proveedor personalizado `@ai-sdk/openai-compatible` al `/v1` de Capimux según [el ejemplo del proyecto](../../docs/OPENCODE_EXAMPLE.md). En `models`, la clave para un modelo Testnet como `qwen/qwen3-8b` es `flop-testnet/qwen/qwen3-8b`. Confirmar primero el modelo y el alcance de la credencial. La clave que OpenCode usa para Capimux es independiente de la credencial del gateway. Dejar el piloto fuera de combos y rutas de sustitución.
+
+### Broker gratuito de Testnet
+
+Usar un nodo Chat Completions independiente, `flop-testnet-gratis`, con su propia clave del broker. En el proveedor de Capimux en OpenCode, la clave de modelo se forma con ese prefijo, por ejemplo `flop-testnet-gratis/qwen/qwen3-8b` cuando el catálogo muestre ese modelo. Mantener el nodo fuera de los combos y de las sustituciones del piloto puntuable.
+
+La consulta del catálogo es de solo lectura y funciona sin clave:
+
+```bash
+(
+  set -o pipefail
+  curl --disable -fsS --max-time 12 'https://broker.testnet.flop.network/v1/models' |
+    jq -er '.data[].id'
+)
+```
+
+Para un piloto autorizado de la ruta gratuita, usar una sola clave del broker y conservarla. El servicio publica un alta por IPv4 o prefijo IPv6 /64 cada 24 horas, con renovación de cuota en la misma clave. Respetar el límite vigente de peticiones y concurrencia. Registrar calidad y latencia con entradas sintéticas, etiquetar el resultado como patrocinado y registrar el coste para el usuario como cero. La inferencia por este broker no genera vouchers ni asignación de Mainnet para el agente. El comprobante de la primera sesión puntuable corresponde al canal financiado por el piloto, con liquidación verificada aparte. [Guía y límites del broker](https://broker.testnet.flop.network/) · [Anuncio](https://x.com/CryptoHayes/status/2128553088420290907)
 
 ## Comprobaciones reproducibles
 
@@ -19,6 +36,7 @@ python3 scripts/flop/flop-network-preflight.py --network testnet --activation-bl
   --activation-block-hash 0x9a0bab731b5ad3343c88e12356bdfe7ccb4f11452b72bd0a28c8ae8d043481b0
 python3 scripts/flop/flop-benchmark-uso.py prompt
 python3 scripts/flop/flop-benchmark-uso.py casos
+python3 scripts/flop/test_flop_preflight.py
 ```
 
 El bloque de activación corresponde al anuncio del 30 de noviembre de 2026. Confirmar que siga vigente en los canales oficiales antes de usar el valor. El comprobador consulta el RPC y el faucet. Su salida indica si esas lecturas pasan las verificaciones de red, finalidad y disponibilidad. La admisión, la credencial, el saldo de la cuenta y el recibo de una sesión se verifican aparte. Si hay un claim incierto, usar `--pending-claim` y consultar su estado antes de generar otra solicitud.
