@@ -43,6 +43,8 @@ El bloque de activación corresponde al anuncio del 30 de noviembre de 2026. Con
 
 ### Primer turno y recibo
 
+Para el runtime `1014047` de Testnet, usar FLOP CLI `0.11.0` o SDK `0.15.0`. El comando de solo lectura `session offers` de la CLI `0.10.8` rechazó ese runtime con `RUNTIME_INCOMPATIBLE`, incluso con RPC y faucet disponibles. Conservar los controles de compatibilidad y repetir la verificación de ofertas con una versión admitida antes de firmar. [Versiones oficiales](https://github.com/flop-labs/network/releases)
+
 Enviar el texto sintético una sola vez con saldo de prueba acreditado en la cuenta dedicada de Testnet. El catálogo OpenAI y el estado contable de una clave de gateway sirven para escoger un modelo y rastrear su cargo. Para el piloto puntuable, comprobar también qué cuenta financió el canal, quién recibió el voucher y qué transacción liquidó la sesión.
 
 - **Sesión directa.** Mientras esté admitida en Testnet, usar la CLI o el SDK oficial con una oferta vigente de un minero independiente. Verificar la oferta y el extremo autorizado antes de abrir el canal. En un cierre cooperativo se debe presupuestar todo el depósito más las comisiones.
